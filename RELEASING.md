@@ -148,15 +148,20 @@ Functional spot checks:
 
 Publishing:
 
-- Tag `vX.Y.Z` on main; publish the GitHub Release (tag push publishes the
-  Docker image; the release event builds platform archives)
 - Confirm the Windows signing runner is online
 - Run the `Signing check` workflow and confirm it passes before tagging
+- Tag `vX.Y.Z` on the verified main commit and create a draft release
+- Run `gh workflow run release.yml --ref main -f tag=vX.Y.Z` to stage the
+  archives on the draft. Confirm both builds and the release guard pass.
+- Verify the Docker workflow separately before changing the pinned image.
+  Pull anonymously and check the digest, server version, UI and ingest behavior.
 - Confirm each platform archive and its `.sha256` attach to the release
 - Download the published Windows zip, extract it, and run
   `scripts/verify-signature.ps1` on `netviz.exe` and every `bin/*.exe` — CI
   verifies what it built; this verifies what users actually get
 - Release notes mention authorized-use-only scanning
+- Publish the verified draft. Publication triggers another release workflow,
+  so check the resulting assets, checksums and guard again.
 
 ## v0.1.0 Checklist
 

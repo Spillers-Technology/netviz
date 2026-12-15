@@ -203,12 +203,16 @@ macOS GUI/CLI install, logging, upgrade, and troubleshooting instructions.
 contract used for AnchorDesk) and serves the latest network state as a web UI
 with the same 3D network map as the desktop app.
 
-Start a local console with the published Linux amd64 image.
+Start a local console with the published Linux amd64 image. The command
+pins the 1.2.0 image while [registry publishing](https://github.com/Spillers-Technology/netviz/issues/21)
+is under review. To run 1.2.1 from this checkout, build with
+`docker build -f deploy/Dockerfile -t netviz:1.2.1 .` and use
+`netviz:1.2.1` in place of the registry reference below.
 
 ```sh
 docker run -p 127.0.0.1:8080:8080 \
   -v netviz-data:/data \
-  ghcr.io/spillers-technology/netviz:1.2.0
+  ghcr.io/spillers-technology/netviz:1.2.0@sha256:6830244834db82c8ad59bd8706b65bdeb2bdbbbb3d62da025a7678efbfac9882
 ```
 
 Open the console and register a scanner under **Probes**. Configure the scanner

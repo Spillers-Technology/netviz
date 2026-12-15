@@ -1,5 +1,10 @@
 # MILESTONES
 
+## v1.2.1 — Development server and release maintenance
+
+- Both frontend lockfiles use Vite 6.4.6 and retain loopback defaults.
+- The release workflow can stage platform archives on a draft release.
+
 ## v1.2.0 — Multi-site probe management
 
 - Managed probe enrollment and per-site topology in the server console.

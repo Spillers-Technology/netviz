@@ -6,9 +6,15 @@ kept in the repo root as a historical record; that practice was retired
 starting with v0.3.0 in favor of this file. See [RELEASING.md](RELEASING.md)
 for the release process.
 
-## Unreleased
+## v1.2.1 — 2026-12-15
 
-- Raised the Vite minimum to 6.4.6 in both frontends for [CVE-2026-140097](docs/security/CVE-2026-140097.md).
+- Updated both development servers to Vite 6.4.6 for [CVE-2026-140097](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7).
+  Developers should stop existing sessions, run `npm ci` in `desktop/frontend`
+  and `web`, and restart on loopback. The embedded server UI is unchanged.
+- Release builds now support uploading signed Windows archives and Linux
+  archives to a draft for verification before publication.
+- There are no changes to the probe protocol, database or enrollment keys.
+  Scan only networks you own or have explicit permission to monitor.
 
 ## v1.2.0 — 2026-11-27
 
