@@ -2,3 +2,7 @@
 # matches it byte for byte, so its source and output use LF on every platform.
 web/index.html text eol=lf
 internal/server/webdist/** text eol=lf
+
+# go mod tidy -diff compares generated files byte for byte on both runners.
+go.mod text eol=lf
+go.sum text eol=lf
