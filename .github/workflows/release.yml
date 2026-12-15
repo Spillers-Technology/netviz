@@ -11,6 +11,10 @@ on:
         description: Release tag to upload assets to
         required: true
         type: string
+      hosted:
+        description: Use the GitHub-hosted Windows runner for this build
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -125,7 +129,7 @@ jobs:
 
   build-windows:
     name: Build release (Windows)
-    runs-on: [self-hosted, Windows]
+    runs-on: ${{ fromJSON((github.event_name == 'release' || inputs.hosted) && '"windows-latest"' || '["self-hosted","Windows"]') }}
     # The federated credential trusts exactly this repository's release
     # environment, so a published release (which runs as its tag) and a manual
     # run (which runs as the default branch) authenticate the same way. The
@@ -134,16 +138,17 @@ jobs:
     permissions:
       contents: write
       id-token: write
-    env:
-      RUNNER_TOOL_CACHE: C:\actions-toolcache
-      AGENT_TOOLSDIRECTORY: C:\actions-toolcache
     steps:
       - uses: actions/checkout@v4
         with:
           ref: refs/tags/${{ inputs.tag || github.event.release.tag_name }}
       - name: Prepare tool cache
+        if: github.event_name == 'workflow_dispatch' && !inputs.hosted
         shell: pwsh
-        run: New-Item -ItemType Directory -Force $env:RUNNER_TOOL_CACHE | Out-Null
+        run: |
+          New-Item -ItemType Directory -Force C:\actions-toolcache | Out-Null
+          "RUNNER_TOOL_CACHE=C:\actions-toolcache" >> $env:GITHUB_ENV
+          "AGENT_TOOLSDIRECTORY=C:\actions-toolcache" >> $env:GITHUB_ENV
       # Fails before anything is built, and refuses to fall back to an unsigned
       # Windows release if signing is misconfigured.
       - name: Require signing configuration
