@@ -1,6 +1,8 @@
 # Releasing NetViz
 
-NetViz builds Linux packages and container images on GitHub-hosted Ubuntu. The Windows release build uses the self-hosted signing runner.
+NetViz builds Linux packages and container images on GitHub-hosted Ubuntu.
+The Windows build uses a GitHub-hosted runner by default. Both Windows
+runner options use the same release environment and signing checks.
 
 Release artifacts are early FOSS builds. The desktop app is not yet a polished
 signed installer; `netviz-probe` is a native binary with built-in service
@@ -8,8 +10,8 @@ registration.
 
 ## Required Runner Labels
 
-The Windows release build targets `self-hosted, Windows`. A queued Windows
-job needs a matching runner online.
+Publication uses `windows-latest`. Manual release builds can select
+`hosted=false` to use an online `self-hosted, Windows` runner.
 
 ## Runner Tooling
 
@@ -148,15 +150,22 @@ Functional spot checks:
 
 Publishing:
 
-- Tag `vX.Y.Z` on main; publish the GitHub Release (tag push publishes the
-  Docker image; the release event builds platform archives)
-- Confirm the Windows signing runner is online
-- Run the `Signing check` workflow and confirm it passes before tagging
+- Run `gh workflow run signing-check.yml --ref main -f hosted=true`
+  and verify success before tagging. For a self-hosted build, first confirm
+  that runner is online and run the same check with `hosted=false`.
+- Tag `vX.Y.Z` on the verified main commit and create a draft release
+- Run `gh workflow run release.yml --ref main -f tag=vX.Y.Z` to stage the
+  archives on the draft. Confirm both builds and signature checks pass.
+  The release guard verifies published assets and ignores drafts.
+- Verify the Docker workflow separately before changing the pinned image.
+  Pull anonymously and check the digest, server version, UI and ingest behavior.
 - Confirm each platform archive and its `.sha256` attach to the release
 - Download the published Windows zip, extract it, and run
   `scripts/verify-signature.ps1` on `netviz.exe` and every `bin/*.exe` — CI
   verifies what it built; this verifies what users actually get
 - Release notes mention authorized-use-only scanning
+- Publish the verified draft. Publication triggers another release workflow,
+  so check the resulting assets, checksums and guard again.
 
 ## v0.1.0 Checklist
 

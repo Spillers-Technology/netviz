@@ -11,6 +11,10 @@ on:
         description: Release tag to upload assets to
         required: true
         type: string
+      hosted:
+        description: Use the GitHub-hosted Windows runner for this build
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -29,7 +33,7 @@ jobs:
           ref: refs/tags/${{ inputs.tag || github.event.release.tag_name }}
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.25.x"
+          go-version: "1.27.5"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -60,12 +64,17 @@ jobs:
       - name: Build desktop app
         shell: bash
         run: |
-          go install github.com/wailsapp/wails/v2/cmd/wails@v2.12.0
+          go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2
           npm ci --prefix desktop/frontend
           npm run --prefix desktop/frontend build
           export PATH="$HOME/go/bin:$PATH"
           # Debian 13 and Ubuntu 24.04+ ship WebKitGTK 4.1 only; Wails links 4.0 by default.
           (cd desktop && wails build -tags webkit2_41)
+      - name: Record Linux compiler and module versions
+        run: |
+          for binary in dist/bin/* desktop/build/bin/netviz; do
+            go version -m "$binary"
+          done
       - name: Stage archive
         shell: bash
         run: |
@@ -125,7 +134,7 @@ jobs:
 
   build-windows:
     name: Build release (Windows)
-    runs-on: [self-hosted, Windows]
+    runs-on: ${{ fromJSON((github.event_name == 'release' || inputs.hosted) && '"windows-latest"' || '["self-hosted","Windows"]') }}
     # The federated credential trusts exactly this repository's release
     # environment, so a published release (which runs as its tag) and a manual
     # run (which runs as the default branch) authenticate the same way. The
@@ -134,16 +143,17 @@ jobs:
     permissions:
       contents: write
       id-token: write
-    env:
-      RUNNER_TOOL_CACHE: C:\actions-toolcache
-      AGENT_TOOLSDIRECTORY: C:\actions-toolcache
     steps:
       - uses: actions/checkout@v4
         with:
           ref: refs/tags/${{ inputs.tag || github.event.release.tag_name }}
       - name: Prepare tool cache
+        if: github.event_name == 'workflow_dispatch' && !inputs.hosted
         shell: pwsh
-        run: New-Item -ItemType Directory -Force $env:RUNNER_TOOL_CACHE | Out-Null
+        run: |
+          New-Item -ItemType Directory -Force C:\actions-toolcache | Out-Null
+          "RUNNER_TOOL_CACHE=C:\actions-toolcache" >> $env:GITHUB_ENV
+          "AGENT_TOOLSDIRECTORY=C:\actions-toolcache" >> $env:GITHUB_ENV
       # Fails before anything is built, and refuses to fall back to an unsigned
       # Windows release if signing is misconfigured.
       - name: Require signing configuration
@@ -167,7 +177,7 @@ jobs:
           }
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.25.x"
+          go-version: "1.27.5"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -194,13 +204,20 @@ jobs:
       - name: Build desktop app
         shell: pwsh
         run: |
-          go install github.com/wailsapp/wails/v2/cmd/wails@v2.12.0
+          go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2
           npm ci --prefix desktop/frontend
           npm run --prefix desktop/frontend build
           $env:PATH = "$env:USERPROFILE\go\bin;$env:PATH"
           Push-Location desktop
           wails build
           Pop-Location
+      - name: Record Windows compiler and module versions
+        shell: pwsh
+        run: |
+          foreach ($binary in (Get-ChildItem dist/bin/*.exe,desktop/build/bin/netviz.exe)) {
+            go version -m $binary.FullName
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
       # Signed before staging so the archive, and the SHA-256 the updater checks
       # against it, describe the signed binaries and not the unsigned ones.
       - name: Sign and verify binaries
