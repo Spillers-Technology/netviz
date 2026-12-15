@@ -51,7 +51,7 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.25.x"
+          go-version: "1.27.5"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -67,7 +67,7 @@ jobs:
       - name: Build desktop app
         shell: pwsh
         run: |
-          go install github.com/wailsapp/wails/v2/cmd/wails@v2.12.0
+          go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2
           npm ci --prefix desktop/frontend
           npm run --prefix desktop/frontend build
           $env:PATH = "$env:USERPROFILE\go\bin;$env:PATH"

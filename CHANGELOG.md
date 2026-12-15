@@ -10,7 +10,9 @@ for the release process.
 
 - Updated both development servers to Vite 6.4.6 for [CVE-2026-140097](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7).
   Developers should stop existing sessions, run `npm ci` in `desktop/frontend`
-  and `web`, and restart on loopback. The embedded server UI is unchanged.
+  and `web`, and restart on loopback.
+- Updated the Go build toolchain to 1.27.5 and refreshed the desktop shell,
+  authentication libraries, frontend build tools and test dependencies.
 - Release builds now support uploading signed Windows archives and Linux
   archives to a draft for verification before publication.
 - There are no changes to the probe protocol, database or enrollment keys.

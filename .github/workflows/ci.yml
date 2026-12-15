@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.25.x"
+          go-version: "1.27.5"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -22,15 +22,65 @@ jobs:
       - name: Build server web app
         run: |
           npm ci --prefix web
+          npm audit --prefix web
           npm run --prefix web build
       - name: Committed server web build matches its source
         run: git diff --exit-code --stat -- internal/server/webdist
       - name: Build desktop frontend
         run: |
           npm ci --prefix desktop/frontend
+          npm audit --prefix desktop/frontend
           npm run --prefix desktop/frontend build
       - name: Frontend unit tests (shared ui kit and desktop)
         run: npm test --prefix desktop/frontend
+
+  platform:
+    name: Go desktop and dependency checks (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.5"
+          cache-dependency-path: |
+            go.sum
+            desktop/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Linux desktop prerequisites
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
+      - name: Prepare embedded desktop assets
+        run: |
+          npm ci --prefix desktop/frontend
+          npm run --prefix desktop/frontend build
+      - name: Check both Go modules and the desktop shell
+        shell: bash
+        run: |
+          set -euo pipefail
+          tags=production
+          if [[ "$RUNNER_OS" == Linux ]]; then tags=production,webkit2_41; fi
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          for module in . desktop; do
+            (
+              cd "$module"
+              go mod tidy -diff
+              go list -m all >/dev/null
+              go test -tags "$tags" ./...
+              # Do not publish feature-specific call paths in the CI log.
+              if ! govulncheck -tags "$tags" ./... >/dev/null 2>&1; then
+                echo "Dependency scan failed for $module on $RUNNER_OS. Reproduce locally for details." >&2
+                exit 1
+              fi
+            )
+          done
 
   # UI validation (company standard STD-008) runs on a GitHub-hosted runner, like
   # the Release guard: Playwright's browser dependencies need root to install, and

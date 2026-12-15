@@ -263,7 +263,7 @@ Security posture and threat model live in [SECURITY.md](SECURITY.md).
 You only need this section to develop NetViz or build it yourself. Most people
 should just [download a release](#download).
 
-**Prerequisites:** Go 1.25+, Node.js + npm, and the
+**Prerequisites:** Go 1.27.5, Node.js + npm, and the
 [Wails v2](https://wails.io/) CLI.
 
 On Linux distributions that ship only WebKitGTK 4.1 (Debian 13, Ubuntu 24.04+),
