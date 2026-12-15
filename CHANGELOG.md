@@ -6,6 +6,10 @@ kept in the repo root as a historical record; that practice was retired
 starting with v0.3.0 in favor of this file. See [RELEASING.md](RELEASING.md)
 for the release process.
 
+## Unreleased
+
+- Raised the Vite minimum to 6.4.6 in both frontends for [CVE-2026-140097](docs/security/CVE-2026-140097.md).
+
 ## v1.2.0 — 2026-11-27
 
 **Manage multiple sites in the NetViz console.** Register each scanner with a
