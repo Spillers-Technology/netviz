@@ -23,7 +23,7 @@
     "react-dom": "~19.2.7",
     "three": "^0.186.1",
     "typescript": "^5.7.2",
-    "vite": "^6.0.7"
+    "vite": "^6.4.6"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
